@@ -40,7 +40,7 @@ Next.js 16, React 19, TypeScript and Tailwind CSS 4. The table, map, routes and 
 ## Checks
 
 - 15 unit tests cover prices, promo codes, routes, opening hours and order stages.
-- 86 browser tests, on desktop and phone sizes, cover the full order, tracking, sign up and every form.
+- 88 browser tests, on desktop and phone sizes, cover the full order, tracking, sign up and every form.
 - Automated accessibility checks (axe) find no problems on 26 pages, the basket's panels and the live map.
 - Lighthouse, mobile, on a local production build: performance 97 to 99 on five pages, and 100 for accessibility, best practices and SEO on each.
 - Everything works with a keyboard, and motion is switched off for people who ask for less.

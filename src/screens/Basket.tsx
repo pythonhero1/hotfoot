@@ -21,6 +21,8 @@ function Slide({ onDone, disabled, text }: { onDone: () => void; disabled: boole
 }
 export function Basket() {
   const s = useStore(), b = s.basket, now = useMinute(), { go } = useMove(), [ask, setAsk] = useState<"address" | "pay" | "code" | "clear" | null>(null), [torn, setTorn] = useState(false), place = b.place ? placeOf(b.place) : undefined, home = homeOf(s);
+  // The ticket has been torn off and sent: keep the counter clear until the map arrives.
+  if (torn && !b.lines.length) return <Screen ground="var(--color-blush)"><Bar title="Your basket" back="/" /></Screen>;
   if (!place || !b.lines.length) return <Screen><Bar title="Your basket" back="/" /><Empty plate="salmon-bowl" title="Nothing in here yet" text="Spin the table and pick a plate you like."><Go href="/" how="tab" className="big !w-auto">Spin the table</Go></Empty></Screen>;
   const trip = delivery(place, home.at), q = quote(b, trip.fee), open = !now || opening(place, new Date(now)).open, short_ = place.least - q.dishes, code = b.code ? codes[b.code] : undefined, wait = place.prep + (b.way === "delivery" ? trip.ride : 0);
   const order = () => { setTorn(true); setTimeout(() => { if (!s.user) { setTorn(false); go("/sign-in?next=basket"); return; } go(`/orders/${send()}`); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 640); };
