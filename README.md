@@ -4,6 +4,8 @@ A food delivery app you order from by spinning the table. It opens in any browse
 
 **This is a concept project** by [Oderinde Stephen](https://oderindestephen.com). The town, restaurants, riders, prices and reviews are made up. Nothing is charged or delivered, and what you do is saved only in your own browser.
 
+**See it live:** [hotfoot-lac.vercel.app](https://hotfoot-lac.vercel.app). On a computer, scan the QR code with your phone to open it there.
+
 ![Hotfoot on a computer, with the app in a phone](docs/desktop.webp)
 
 ## Order
