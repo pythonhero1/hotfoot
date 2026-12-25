@@ -1,0 +1,21 @@
+"use client";
+import { useState } from "react";
+import { deals, dishOf, fullPrice, placeOf, type Deal } from "@/data/places";
+import { opening, running, saving, short } from "@/lib/rules";
+import { addLine } from "@/lib/store";
+import { useMove } from "@/lib/move";
+import { useMinute } from "@/lib/now";
+import { Bar, BasketBar, Dish, Go, Screen, Stepper } from "@/components/ui";
+import { useAdd } from "./Place";
+export function Deals() {
+  const now = useMinute(), date = new Date(now), [tag, setTag] = useState("All"), shown = deals.filter((d) => tag === "All" || (tag === "On now" ? running(d, date) : d.tags.includes(tag)));
+  return <Screen nav bottom={<BasketBar />}><div className="px-5 pb-28" style={{ paddingTop: "calc(20px + var(--top))" }}><h1 className="text-[40px]">Deals near you</h1><div className="row -mx-5 my-4 gap-2" role="group" aria-label="Kind of deal">{["All", "On now", "For sharing", "Lunch"].map((t) => <button key={t} type="button" className="pill" aria-pressed={tag === t} onClick={() => setTag(t)}>{t}</button>)}</div>
+    <ul className="grid gap-3">{shown.map((d) => <li key={d.slug} className="fade"><Go href={`/deals/${d.slug}`} className="ticket block h-[190px]" style={{ background: d.color, ["--cut" as string]: "128px" }}><Dish file={d.plate} size={214} big="-m" className="absolute -top-[52px] -right-[46px]" /><span className="absolute top-[18px] left-5 w-[158px]"><b className="block text-[25px] leading-[1.08] font-extrabold tracking-tight">{d.name}</b><span className="mt-1.5 block font-semibold">{placeOf(d.place)?.name}</span></span><span className="absolute inset-x-[18px] top-[127px] border-t-2 border-dashed border-ink/40" /><span className="absolute inset-x-5 bottom-3 flex items-center justify-between"><span><b className="text-[24px] tracking-tight">{short(d.price)}</b> <s className="font-semibold"><span className="sr-only">instead of </span>{short(fullPrice(d))}</s><span className="ml-2.5 text-[14px] font-semibold">{d.when}</span></span><span className="pill !bg-ink !px-4 text-white">Get it</span></span></Go></li>)}</ul></div></Screen>;
+}
+export function DealPage({ deal }: { deal: Deal }) {
+  const place = placeOf(deal.place)!, now = useMinute(), date = new Date(now), on = !now || (running(deal, date) && opening(place, date).open), { add, sheet } = useAdd(place), { go } = useMove(), [n, setN] = useState(1), [torn, setTorn] = useState(false);
+  const get = () => add(() => { setTorn(true); const still = matchMedia("(prefers-reduced-motion: reduce)").matches; setTimeout(() => { addLine(place.slug, { deal: deal.slug, extras: [], count: n }); go("/basket"); }, still ? 0 : 480); });
+  return <Screen ground={deal.color} className="overflow-x-hidden" bottom={<div className="relative z-10 px-4 pt-2" style={{ paddingBottom: "calc(16px + var(--foot))" }}><button type="button" className="big split" disabled={!on || torn} onClick={get}><span>{on ? "Tear off and add" : deal.when}</span><span className="num">{short(deal.price * n)}</span></button></div>}><Bar back="/deals" className="!static" />
+    <div className="relative px-5 pb-6"><Dish file={deal.plate} size={330} big="" eager className="relative z-10 mx-auto -mb-28" /><div className="relative rounded-t-[28px] bg-white px-5 pt-32 pb-5"><h1 className="text-[36px]">{deal.name}</h1><p className="mt-1 font-semibold">{place.name}</p><p className="mt-2 text-[17px] text-soft">{deal.about}</p><ul className="mt-4 grid gap-2.5">{deal.items.map(([s, q]) => <li key={s} className="flex items-center gap-3"><Dish file={s} size={48} /><b className="flex-1 text-[17px]">{dishOf(deal.place, s)?.name}</b><span className="num font-semibold">{q} ×</span></li>)}</ul></div>
+      <div className={`relative flex items-center justify-between rounded-b-[28px] border-t-2 border-dashed border-ink/25 bg-white px-5 py-4 ${torn ? "fall" : ""}`}><span><b className="text-[28px] leading-none tracking-tight">{short(deal.price)}</b> <s className="text-[18px] font-semibold text-soft"><span className="sr-only">instead of </span>{short(fullPrice(deal))}</s><span className="mt-1 block text-[15px] font-semibold">Save {short(saving(deal))}. {deal.when}</span></span><Stepper n={n} set={setN} name="deals" /></div></div>{sheet}</Screen>;
+}

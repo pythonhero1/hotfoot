@@ -1,0 +1,2 @@
+/** A plate leaving in a hurry. */
+export function Mark({ size = 32, color = "currentColor" }: { size?: number; color?: string }) { return <svg width={size * 1.5} height={size} viewBox="0 0 48 32" fill="none" stroke={color} strokeWidth={4} strokeLinecap="round" aria-hidden><circle cx={31} cy={16} r={13} /><circle cx={31} cy={16} r={5} fill={color} stroke="none" /><path d="M3 8h9M1.5 16h8.500M5 24h8" /></svg>; }
